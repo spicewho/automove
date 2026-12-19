@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "automove",
+    "name": "AutoMove",
+    "description": "Bounded movement practice controller with OneConfig settings.",
+    "version": "1.0.0",
+    "mcversion": "1.8.9",
+    "clientSideOnly": true,
+    "serverSideOnly": false
+  }
+]
