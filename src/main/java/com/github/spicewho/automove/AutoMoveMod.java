@@ -28,7 +28,7 @@ public final class AutoMoveMod {
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (MC.thePlayer == null || MC.theWorld == null || MC.currentScreen != null) {
+        if (MC.thePlayer == null || MC.theWorld == null) {
             controller.stop();
             AutoMoveConfig.enabled = false;
             previousEnabled = false;
@@ -53,7 +53,7 @@ public final class AutoMoveMod {
 
     @SubscribeEvent
     public void onKey(InputEvent.KeyInputEvent event) {
-        if (!AutoMoveConfig.enabled) return;
+        if (!AutoMoveConfig.enabled || MC.currentScreen != null) return;
         if (isPhysicalDown(MC.gameSettings.keyBindForward) ||
             isPhysicalDown(MC.gameSettings.keyBindBack) ||
             isPhysicalDown(MC.gameSettings.keyBindLeft) ||
