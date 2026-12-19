@@ -13,6 +13,12 @@ public final class AutoMoveConfig extends Config {
     @Slider(name = "Auto move radius (blocks)", min = 2f, max = 16f, category = "Movement")
     public static float radius = 8f;
 
+    @Switch(name = "Return to center above Y", category = "Movement")
+    public static boolean returnAboveY = false;
+
+    @Slider(name = "Return Y threshold", min = 0f, max = 256f, category = "Movement")
+    public static float returnY = 64f;
+
     @Switch(name = "Jumping enabled", category = "Jumping")
     public static boolean jumping = false;
 
