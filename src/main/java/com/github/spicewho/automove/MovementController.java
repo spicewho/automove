@@ -26,6 +26,7 @@ public final class MovementController {
         running = true;
         ticks = 0;
         turnTick = 0;
+        jumpReleaseTick = 0;
         steeringBias = 0f;
         scheduleJump();
     }
@@ -38,11 +39,19 @@ public final class MovementController {
     }
 
     public void tick() {
-        if (!running || mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+        if (!running || mc.thePlayer == null || mc.theWorld == null) {
             stop();
             return;
         }
+        if (mc.currentScreen != null) {
+            releaseAll();
+            return;
+        }
         ticks++;
+        if (AutoMoveConfig.returnAboveY && mc.thePlayer.posY >= AutoMoveConfig.returnY) {
+            returnToCenter();
+            return;
+        }
         final double r = Math.max(2, AutoMoveConfig.radius);
         final double dx = mc.thePlayer.posX - centerX;
         final double dz = mc.thePlayer.posZ - centerZ;
@@ -69,7 +78,7 @@ public final class MovementController {
         double vz = targetZ - mc.thePlayer.posZ;
         double yaw = Math.toRadians(mc.thePlayer.rotationYaw);
         double forwardX = -Math.sin(yaw), forwardZ = Math.cos(yaw);
-        double sideX = Math.cos(yaw), sideZ = Math.sin(yaw);
+        double sideX = -Math.cos(yaw), sideZ = -Math.sin(yaw);
         double forwardDot = vx * forwardX + vz * forwardZ;
         double sideDot = vx * sideX + vz * sideZ;
 
@@ -99,6 +108,23 @@ public final class MovementController {
         }
         if (ticks < jumpReleaseTick) jump = true;
         set(mc.gameSettings.keyBindJump, jump);
+    }
+
+    private void returnToCenter() {
+        double dx = centerX - mc.thePlayer.posX;
+        double dz = centerZ - mc.thePlayer.posZ;
+        double yaw = Math.toRadians(mc.thePlayer.rotationYaw);
+        double forward = -Math.sin(yaw) * dx + Math.cos(yaw) * dz;
+        double left = Math.cos(yaw) * dx + Math.sin(yaw) * dz;
+        boolean moving = Math.hypot(dx, dz) > 0.25;
+        double threshold = Math.max(0.1, Math.max(Math.abs(forward), Math.abs(left)) * 0.4);
+        set(mc.gameSettings.keyBindForward, moving && forward > threshold);
+        set(mc.gameSettings.keyBindBack, moving && forward < -threshold);
+        set(mc.gameSettings.keyBindLeft, moving && left > threshold);
+        set(mc.gameSettings.keyBindRight, moving && left < -threshold);
+        set(mc.gameSettings.keyBindJump, false);
+        jumpReleaseTick = 0;
+        scheduleJump();
     }
 
     private void scheduleJump() {
